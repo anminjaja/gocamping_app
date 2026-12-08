@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고캠핑 지도 웹앱</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- 카카오맵 SDK (추후 발급받은 JavaScript 앱 키로 교체) -->
+  <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=259c315f20ef5024698bf3167db056fc"></script>
+</head>
+<body>
+  <!-- 상단 내비게이션 바 -->
+  <header class="navbar">
+    <div class="logo">⛺ 고캠핑 맵</div>
+    <div class="nav-right">
+      <!-- 비로그인 상태일 때 표시 -->
+      <div id="nav-guest">
+        <a href="auth.html" class="btn-auth">로그인 / 회원가입</a>
+      </div>
+      <!-- 로그인 상태일 때 표시 -->
+      <div id="nav-user" style="display: none;">
+        <span id="user-email" class="user-email"></span>
+        <button id="btn-logout" class="btn-outline">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 (좌측 패널 + 우측 지도) -->
+  <div class="container">
+    <!-- 좌측 검색 및 캠핑장 목록 패널 -->
+    <aside class="sidebar">
+      <form id="search-form" class="search-box">
+        <input type="text" id="search-input" placeholder="캠핑장 이름 또는 지역 검색 (예: 가평, 강릉)" />
+        <button type="submit" id="btn-search">검색</button>
+      </form>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-all">전체 목록</button>
+        <button type="button" class="tab-btn" id="tab-favorites">내 찜 목록</button>
+      </div>
+
+      <div id="list-status" class="list-status">캠핑장 데이터를 불러올 준비가 되었습니다.</div>
+      <ul id="camping-list" class="camping-list"></ul>
+    </aside>
+
+    <!-- 우측 카카오맵 및 상세 정보 카드 영역 -->
+    <main class="map-container">
+      <div id="map" class="map"></div>
+
+      <!-- 마커/목록 클릭 시 나타나는 캠핑장 상세 카드 -->
+      <div id="detail-card" class="detail-card" style="display: none;">
+        <button type="button" id="btn-close-detail" class="close-btn">&times;</button>
+        <img id="detail-img" src="" alt="캠핑장 대표 이미지" />
+        <div class="detail-body">
+          <span id="detail-induty" class="badge">일반야영장</span>
+          <h2 id="detail-name">캠핑장 이름</h2>
+          <p id="detail-addr" class="detail-info">주소 정보</p>
+          <p id="detail-tel" class="detail-info">전화번호 정보</p>
+          <p id="detail-intro" class="detail-intro">캠핑장 한줄 소개</p>
+          <button type="button" id="btn-favorite" class="btn-favorite">♡ 찜하기</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

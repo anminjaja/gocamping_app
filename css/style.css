@@ -1,0 +1,264 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Malgun Gothic', sans-serif;
+  color: #222;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 상단 바 */
+.navbar {
+  height: 60px;
+  background-color: #2e7d32;
+  color: #fff;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-email {
+  font-size: 0.9rem;
+  margin-right: 8px;
+}
+
+.btn-auth, .btn-outline {
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-auth {
+  background-color: #fff;
+  color: #2e7d32;
+  font-weight: bold;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid #fff;
+  color: #fff;
+}
+
+/* 메인 분할 레이아웃 */
+.container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* 좌측 사이드바 */
+.sidebar {
+  width: 380px;
+  background-color: #f8f9fa;
+  border-right: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-box {
+  display: flex;
+  padding: 14px;
+  gap: 8px;
+  background-color: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.search-box input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.search-box button {
+  padding: 10px 16px;
+  background-color: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tabs {
+  display: flex;
+  background-color: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-weight: bold;
+  color: #666;
+}
+
+.tab-btn.active {
+  color: #2e7d32;
+  border-bottom-color: #2e7d32;
+}
+
+.list-status {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: #666;
+  background-color: #f1f3f5;
+}
+
+.camping-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.camping-item {
+  padding: 14px;
+  background-color: #fff;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.camping-item:hover {
+  background-color: #eef7ee;
+}
+
+.camping-item h3 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.camping-item p {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+/* 우측 지도 및 상세 카드 */
+.map-container {
+  flex: 1;
+  position: relative;
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+.detail-card {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 320px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  z-index: 10;
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.detail-card img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  background-color: #e9ecef;
+}
+
+.detail-body {
+  padding: 16px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  font-size: 0.78rem;
+  border-radius: 4px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.detail-body h2 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+.detail-info {
+  font-size: 0.88rem;
+  color: #444;
+  margin-bottom: 4px;
+}
+
+.detail-intro {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 10px 0 14px;
+  line-height: 1.4;
+}
+
+.btn-favorite {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #2e7d32;
+  background-color: #fff;
+  color: #2e7d32;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-favorite.active {
+  background-color: #2e7d32;
+  color: #fff;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    height: 45%;
+  }
+}
