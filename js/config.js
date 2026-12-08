@@ -9,5 +9,4 @@ export const firebaseConfig = {
 };
 
 // 4단계에서 공공데이터포털 고캠핑 일반 인증키(Decoding)를 입력할 자리입니다.
-export const GOCAMPING_API_KEY = "bd21b12db0e288c3985b09ce34dad04c43e57ea2693be743697926278f106d4d
-";
+export const GOCAMPING_API_KEY = "bd21b12db0e288c3985b09ce34dad04c43e57ea2693be743697926278f106d4d";
