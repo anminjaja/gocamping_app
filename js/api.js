@@ -15,7 +15,7 @@ function buildUrl(endpoint, extraParams = {}) {
 
   const params = {
     serviceKey,
-    numOfRows: 50,
+    numOfRows: 300,
     pageNo: 1,
     MobileOS: "ETC",
     MobileApp: "GoCampingMapApp",
