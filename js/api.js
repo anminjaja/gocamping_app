@@ -6,7 +6,6 @@ const BASE_URL = "https://apis.data.go.kr/B551011/GoCamping";
 function buildUrl(endpoint, extraParams = {}) {
   const url = new URL(`${BASE_URL}/${endpoint}`);
 
-  // Encoding 키를 넣었을 때도 이중 인코딩 오류가 나지 않도록 안전하게 처리
   let serviceKey = GOCAMPING_API_KEY.trim();
   try {
     serviceKey = decodeURIComponent(serviceKey);
@@ -33,7 +32,6 @@ function buildUrl(endpoint, extraParams = {}) {
 
 // 2. 원본 응답 데이터를 앱에서 쓰기 좋은 객체 배열로 정제하는 함수
 function parseCampingItems(data) {
-
   const items = data?.response?.body?.items?.item;
   if (!items) return [];
 
@@ -44,15 +42,14 @@ function parseCampingItems(data) {
       id: String(item.contentId),
       name: item.facltNm || "이름 정보 없음",
       addr: item.addr1 || "주소 정보 없음",
-      lat: parseFloat(item.mapY), // 위도 (카카오맵 Y좌표)
-      lng: parseFloat(item.mapX), // 경도 (카카오맵 X좌표)
+      lat: parseFloat(item.mapY),
+      lng: parseFloat(item.mapX),
       image: item.firstImageUrl || "",
       induty: item.induty || "일반야영장",
+      animal: item.animalCmgCl || "정보 없음",
       tel: item.tel || "전화번호 정보 없음",
-      intro: item.lineIntro || item.intro || "등록된 소개글이 없습니다.",
-      animal: item.animalCmgCl || "정보 없음"
+      intro: item.lineIntro || item.intro || "등록된 소개글이 없습니다."
     }))
-    // 위도·경도 좌표값이 정상적인 숫자인 캠핑장만 필터링
     .filter((camp) => !isNaN(camp.lat) && !isNaN(camp.lng) && camp.lat !== 0 && camp.lng !== 0);
 }
 
