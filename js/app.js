@@ -22,6 +22,7 @@ const btnLogout = document.getElementById("btn-logout");
 
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
+const filterButtons = document.querySelectorAll(".filter-btn");
 const tabAll = document.getElementById("tab-all");
 const tabFavorites = document.getElementById("tab-favorites");
 const listStatus = document.getElementById("list-status");
@@ -37,7 +38,6 @@ const detailTel = document.getElementById("detail-tel");
 const detailIntro = document.getElementById("detail-intro");
 const btnFavorite = document.getElementById("btn-favorite");
 
-// 이미지가 없는 캠핑장을 위한 기본 대체 이미지 (SVG)
 const DEFAULT_IMAGE =
   "data:image/svg+xml;charset=UTF-8," +
   encodeURIComponent(
@@ -50,9 +50,10 @@ const DEFAULT_IMAGE =
 // 앱 상태 관리 변수
 let currentUser = null;
 let allCamps = [];
-let favoriteMap = new Map(); // key: camp.id, value: camp 객체
+let favoriteMap = new Map();
 let selectedCamp = null;
 let currentTab = "all"; // "all" 또는 "favorites"
+let currentFilter = "ALL"; // "ALL", 야영장 업종명, 또는 "PET"
 
 // 1. 앱 시작 초기화
 function initApp() {
@@ -104,22 +105,42 @@ async function loadInitialCamps() {
   listStatus.textContent = "캠핑장 데이터를 불러오는 중입니다...";
   try {
     allCamps = await fetchCampingList();
-    renderCampingList(allCamps);
+    refreshView();
   } catch (error) {
     console.error(error);
     listStatus.textContent = "데이터를 불러오지 못했습니다. API 키를 확인해 주세요.";
   }
 }
 
-// 5. 좌측 목록과 우측 지도 마커 동시 렌더링
+// 5. 선택된 필터 조건에 맞게 캠핑장 배열 걸러내기
+function applyFilter(camps) {
+  if (currentFilter === "ALL") return camps;
+
+  if (currentFilter === "PET") {
+    return camps.filter(
+      (camp) => camp.animal && !camp.animal.includes("불가능") && camp.animal !== "정보 없음"
+    );
+  }
+
+  return camps.filter((camp) => camp.induty && camp.induty.includes(currentFilter));
+}
+
+// 6. 현재 탭(전체/찜)과 현재 필터를 조합해 화면에 반영
+function refreshView() {
+  const baseList = currentTab === "favorites" ? Array.from(favoriteMap.values()) : allCamps;
+  const filteredList = applyFilter(baseList);
+  renderCampingList(filteredList);
+}
+
+// 7. 좌측 목록과 우측 지도 마커 동시 렌더링
 function renderCampingList(camps) {
   campingListEl.innerHTML = "";
 
   if (!camps || camps.length === 0) {
     listStatus.textContent =
       currentTab === "favorites"
-        ? "찜한 캠핑장이 아직 없습니다."
-        : "검색 결과가 없습니다.";
+        ? "조건에 맞는 찜한 캠핑장이 없습니다."
+        : "조건에 맞는 캠핑장이 없습니다.";
     displayMarkers([], null);
     return;
   }
@@ -140,7 +161,7 @@ function renderCampingList(camps) {
   displayMarkers(camps, (camp) => selectCamping(camp));
 }
 
-// 6. 캠핑장 선택 시 지도 이동 및 상세 카드 표시
+// 8. 캠핑장 선택 시 지도 이동 및 상세 카드 표시
 function selectCamping(camp) {
   selectedCamp = camp;
   focusLocation(camp.lat, camp.lng);
@@ -159,7 +180,7 @@ function selectCamping(camp) {
   detailCard.style.display = "block";
 }
 
-// 7. 상세 카드의 찜하기 버튼 상태 갱신
+// 9. 상세 카드의 찜하기 버튼 상태 갱신
 function updateFavoriteButton() {
   if (!selectedCamp) return;
 
@@ -173,14 +194,14 @@ function updateFavoriteButton() {
   }
 }
 
-// 8. 탭 전환 ("전체 목록" <-> "내 찜 목록")
+// 10. 탭 전환 ("전체 목록" <-> "내 찜 목록")
 function switchTab(tabName) {
   currentTab = tabName;
 
   if (tabName === "all") {
     tabAll.classList.add("active");
     tabFavorites.classList.remove("active");
-    renderCampingList(allCamps);
+    refreshView();
   } else {
     if (!currentUser) {
       alert("내 찜 목록은 로그인 후 확인할 수 있습니다.");
@@ -188,11 +209,11 @@ function switchTab(tabName) {
     }
     tabFavorites.classList.add("active");
     tabAll.classList.remove("active");
-    renderCampingList(Array.from(favoriteMap.values()));
+    refreshView();
   }
 }
 
-// 9. 각종 버튼 및 폼 이벤트 연결
+// 11. 각종 버튼 및 폼 이벤트 연결
 function bindEvents() {
   // 검색 실행
   searchForm.addEventListener("submit", async (e) => {
@@ -212,11 +233,22 @@ function bindEvents() {
     listStatus.textContent = `'${keyword}' 검색 중...`;
     try {
       allCamps = await searchCampingByKeyword(keyword);
-      renderCampingList(allCamps);
+      refreshView();
     } catch (error) {
       console.error(error);
       listStatus.textContent = "검색 중 오류가 발생했습니다.";
     }
+  });
+
+  // 캠핑 유형 / 반려동물 필터 버튼 클릭
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.filter;
+      filterButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      detailCard.style.display = "none";
+      refreshView();
+    });
   });
 
   // 탭 클릭
@@ -257,9 +289,8 @@ function bindEvents() {
 
       updateFavoriteButton();
 
-      // 현재 '내 찜 목록' 탭을 보고 있다면 목록과 마커 즉시 갱신
       if (currentTab === "favorites") {
-        renderCampingList(Array.from(favoriteMap.values()));
+        refreshView();
       }
     } catch (error) {
       console.error("찜하기 처리 실패:", error);

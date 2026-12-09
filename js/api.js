@@ -33,6 +33,7 @@ function buildUrl(endpoint, extraParams = {}) {
 
 // 2. 원본 응답 데이터를 앱에서 쓰기 좋은 객체 배열로 정제하는 함수
 function parseCampingItems(data) {
+
   const items = data?.response?.body?.items?.item;
   if (!items) return [];
 
@@ -49,6 +50,7 @@ function parseCampingItems(data) {
       induty: item.induty || "일반야영장",
       tel: item.tel || "전화번호 정보 없음",
       intro: item.lineIntro || item.intro || "등록된 소개글이 없습니다."
+      animal: item.animalCmgCl || "정보 없음"
     }))
     // 위도·경도 좌표값이 정상적인 숫자인 캠핑장만 필터링
     .filter((camp) => !isNaN(camp.lat) && !isNaN(camp.lng) && camp.lat !== 0 && camp.lng !== 0);
