@@ -49,7 +49,7 @@ function parseCampingItems(data) {
       image: item.firstImageUrl || "",
       induty: item.induty || "일반야영장",
       tel: item.tel || "전화번호 정보 없음",
-      intro: item.lineIntro || item.intro || "등록된 소개글이 없습니다."
+      intro: item.lineIntro || item.intro || "등록된 소개글이 없습니다.",
       animal: item.animalCmgCl || "정보 없음"
     }))
     // 위도·경도 좌표값이 정상적인 숫자인 캠핑장만 필터링
