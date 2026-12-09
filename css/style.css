@@ -83,6 +83,21 @@ body {
   background-color: #fff;
   border-bottom: 1px solid #eee;
 }
+.region-select {
+  padding: 8px 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  background-color: #fff;
+  color: #333;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.region-select:focus {
+  outline: none;
+  border-color: #2e7d32;
+}
 .filter-bar {
   display: flex;
   flex-wrap: wrap;

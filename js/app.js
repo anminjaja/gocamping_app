@@ -20,6 +20,7 @@ const navUser = document.getElementById("nav-user");
 const userEmailEl = document.getElementById("user-email");
 const btnLogout = document.getElementById("btn-logout");
 
+const regionSelect = document.getElementById("region-select");
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const filterButtons = document.querySelectorAll(".filter-btn");
@@ -47,12 +48,23 @@ const DEFAULT_IMAGE =
     </svg>`
   );
 
+// 시·도 표기 변형(예: 충북 / 충청북도) 매칭 테이블
+const REGION_ALIASES = {
+  충북: ["충북", "충청북"],
+  충남: ["충남", "충청남"],
+  전북: ["전북", "전라북"],
+  전남: ["전남", "전라남"],
+  경북: ["경북", "경상북"],
+  경남: ["경남", "경상남"]
+};
+
 // 앱 상태 관리 변수
 let currentUser = null;
 let allCamps = [];
 let favoriteMap = new Map();
 let selectedCamp = null;
 let currentTab = "all"; // "all" 또는 "favorites"
+let currentRegion = "ALL"; // "ALL" 또는 시·도 이름
 let currentFilter = "ALL"; // "ALL", 야영장 업종명, 또는 "PET"
 
 // 1. 앱 시작 초기화
@@ -112,40 +124,56 @@ async function loadInitialCamps() {
   }
 }
 
-// 5. 선택된 필터 조건에 맞게 캠핑장 배열 걸러내기
-function applyFilter(camps) {
-  if (currentFilter === "ALL") return camps;
+// 5. 지역 일치 여부 판별 함수
+function matchesRegion(camp, region) {
+  if (region === "ALL") return true;
 
-  if (currentFilter === "PET") {
-    return camps.filter(
-      (camp) => camp.animal && !camp.animal.includes("불가능") && camp.animal !== "정보 없음"
-    );
-  }
+  const targetPrefixes = REGION_ALIASES[region] || [region];
+  const doNm = camp.doNm || "";
+  const addr = camp.addr || "";
 
-  return camps.filter((camp) => camp.induty && camp.induty.includes(currentFilter));
+  return targetPrefixes.some(
+    (prefix) => doNm.startsWith(prefix) || addr.startsWith(prefix)
+  );
 }
 
-// 6. 현재 탭(전체/찜)과 현재 필터를 조합해 화면에 반영
+// 6. 선택된 지역 + 캠핑 유형/반려동물 조건에 맞게 배열 걸러내기
+function applyFilter(camps) {
+  return camps.filter((camp) => {
+    // 지역 조건 검사
+    if (!matchesRegion(camp, currentRegion)) return false;
+
+    // 유형 / 반려동물 조건 검사
+    if (currentFilter === "ALL") return true;
+    if (currentFilter === "PET") {
+      return camp.animal && !camp.animal.includes("불가능") && camp.animal !== "정보 없음";
+    }
+    return camp.induty && camp.induty.includes(currentFilter);
+  });
+}
+
+// 7. 현재 탭(전체/찜)과 지역·유형 필터를 조합해 화면에 반영
 function refreshView() {
   const baseList = currentTab === "favorites" ? Array.from(favoriteMap.values()) : allCamps;
   const filteredList = applyFilter(baseList);
   renderCampingList(filteredList);
 }
 
-// 7. 좌측 목록과 우측 지도 마커 동시 렌더링
+// 8. 좌측 목록과 우측 지도 마커 동시 렌더링
 function renderCampingList(camps) {
   campingListEl.innerHTML = "";
 
   if (!camps || camps.length === 0) {
     listStatus.textContent =
       currentTab === "favorites"
-        ? "조건에 맞는 찜한 캠핑장이 없습니다."
-        : "조건에 맞는 캠핑장이 없습니다.";
+        ? "선택한 조건에 맞는 찜한 캠핑장이 없습니다."
+        : "선택한 조건에 맞는 캠핑장이 없습니다.";
     displayMarkers([], null);
     return;
   }
 
-  listStatus.textContent = `총 ${camps.length}개의 캠핑장이 표시됩니다.`;
+  const regionLabel = currentRegion === "ALL" ? "전체 지역" : currentRegion;
+  listStatus.textContent = `[${regionLabel}] 총 ${camps.length}개의 캠핑장이 표시됩니다.`;
 
   camps.forEach((camp) => {
     const li = document.createElement("li");
@@ -161,7 +189,7 @@ function renderCampingList(camps) {
   displayMarkers(camps, (camp) => selectCamping(camp));
 }
 
-// 8. 캠핑장 선택 시 지도 이동 및 상세 카드 표시
+// 9. 캠핑장 선택 시 지도 이동 및 상세 카드 표시
 function selectCamping(camp) {
   selectedCamp = camp;
   focusLocation(camp.lat, camp.lng);
@@ -180,7 +208,7 @@ function selectCamping(camp) {
   detailCard.style.display = "block";
 }
 
-// 9. 상세 카드의 찜하기 버튼 상태 갱신
+// 10. 상세 카드의 찜하기 버튼 상태 갱신
 function updateFavoriteButton() {
   if (!selectedCamp) return;
 
@@ -194,7 +222,7 @@ function updateFavoriteButton() {
   }
 }
 
-// 10. 탭 전환 ("전체 목록" <-> "내 찜 목록")
+// 11. 탭 전환 ("전체 목록" <-> "내 찜 목록")
 function switchTab(tabName) {
   currentTab = tabName;
 
@@ -213,9 +241,16 @@ function switchTab(tabName) {
   }
 }
 
-// 11. 각종 버튼 및 폼 이벤트 연결
+// 12. 각종 버튼 및 폼 이벤트 연결
 function bindEvents() {
-  // 검색 실행
+  // 지역 카테고리 선택 변경 시 즉시 해당 지역만 필터링
+  regionSelect.addEventListener("change", () => {
+    currentRegion = regionSelect.value;
+    detailCard.style.display = "none";
+    refreshView();
+  });
+
+  // 캠핑장 이름 검색 실행 (선택한 지역 내에서 이름 일치 항목 표시)
   searchForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const keyword = searchInput.value.trim();
@@ -230,9 +265,13 @@ function bindEvents() {
       return;
     }
 
-    listStatus.textContent = `'${keyword}' 검색 중...`;
+    listStatus.textContent = `'${keyword}' 캠핑장 검색 중...`;
     try {
-      allCamps = await searchCampingByKeyword(keyword);
+      const results = await searchCampingByKeyword(keyword);
+      // 캠핑장 이름에 검색어가 포함된 결과만 추출
+      allCamps = results.filter((camp) =>
+        camp.name.toLowerCase().includes(keyword.toLowerCase())
+      );
       refreshView();
     } catch (error) {
       console.error(error);

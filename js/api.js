@@ -2,7 +2,6 @@ import { GOCAMPING_API_KEY } from "./config.js";
 
 const BASE_URL = "https://apis.data.go.kr/B551011/GoCamping";
 
-// 1. API 요청 주소(URL) 조립 함수
 function buildUrl(endpoint, extraParams = {}) {
   const url = new URL(`${BASE_URL}/${endpoint}`);
 
@@ -15,7 +14,7 @@ function buildUrl(endpoint, extraParams = {}) {
 
   const params = {
     serviceKey,
-    numOfRows: 1000,
+    numOfRows: 1500,
     pageNo: 1,
     MobileOS: "ETC",
     MobileApp: "GoCampingMapApp",
@@ -30,7 +29,6 @@ function buildUrl(endpoint, extraParams = {}) {
   return url.toString();
 }
 
-// 2. 원본 응답 데이터를 앱에서 쓰기 좋은 객체 배열로 정제하는 함수
 function parseCampingItems(data) {
   const items = data?.response?.body?.items?.item;
   if (!items) return [];
@@ -41,6 +39,7 @@ function parseCampingItems(data) {
     .map((item) => ({
       id: String(item.contentId),
       name: item.facltNm || "이름 정보 없음",
+      doNm: item.doNm || "",
       addr: item.addr1 || "주소 정보 없음",
       lat: parseFloat(item.mapY),
       lng: parseFloat(item.mapX),
@@ -53,7 +52,6 @@ function parseCampingItems(data) {
     .filter((camp) => !isNaN(camp.lat) && !isNaN(camp.lng) && camp.lat !== 0 && camp.lng !== 0);
 }
 
-// 3. 초기 화면용 전체 캠핑장 목록 조회
 export async function fetchCampingList() {
   const requestUrl = buildUrl("basedList");
   const response = await fetch(requestUrl);
@@ -66,7 +64,6 @@ export async function fetchCampingList() {
   return parseCampingItems(data);
 }
 
-// 4. 검색어 기반 캠핑장 조회
 export async function searchCampingByKeyword(keyword) {
   const requestUrl = buildUrl("searchList", { keyword });
   const response = await fetch(requestUrl);
